@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stop Losing Hours to Time Zone Scheduling</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #111210;
+    --ink-mid: #444440;
+    --ink-light: #888882;
+    --paper: #F7F5F0;
+    --paper-warm: #EFEDE6;
+    --accent: #1B3A5C;
+    --accent-light: #E8EEF5;
+    --gold: #8B6914;
+    --gold-light: #FBF3DC;
+    --danger: #8B1A1A;
+    --danger-light: #FDECEA;
+    --rule: #D8D5CC;
+    --white: #ffffff;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page { max-width: 780px; margin: 0 auto; padding-bottom: 80px; }
+
+  /* HEADER */
+  .header {
+    background: var(--accent);
+    padding: 52px 60px 44px;
+    position: relative; overflow: hidden;
+  }
+  .header::after {
+    content: ''; position: absolute;
+    right: -60px; top: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .header::before {
+    content: ''; position: absolute;
+    right: 80px; bottom: -80px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .header-eyebrow {
+    font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 18px;
+  }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 38px; line-height: 1.15;
+    color: #fff; max-width: 500px;
+    margin-bottom: 18px;
+  }
+  .header-title em { font-style: italic; color: rgba(255,255,255,0.6); }
+  .header-sub {
+    font-size: 14px; color: rgba(255,255,255,0.55);
+    max-width: 440px; line-height: 1.65;
+  }
+  .header-meta {
+    margin-top: 36px; display: flex;
+    gap: 36px; flex-wrap: wrap;
+  }
+  .header-meta-item { font-size: 13px; color: rgba(255,255,255,0.5); }
+  .header-meta-item strong {
+    display: block; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.09em;
+    color: rgba(255,255,255,0.28);
+    margin-bottom: 3px; font-weight: 400;
+  }
+
+  /* BODY */
+  .body { padding: 0 60px; }
+  .section { padding: 44px 0; border-bottom: 1px solid var(--rule); }
+  .section:last-child { border-bottom: none; }
+  .section-label {
+    font-size: 10px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--ink-light);
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--rule);
+  }
+
+  /* PAIN SCENARIO */
+  .scenario {
+    background: var(--danger-light);
+    border: 1px solid #E8BEBE;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .scenario-title {
+    font-size: 14px; font-weight: 500;
+    color: var(--danger); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .scenario-body {
+    font-size: 13px; color: #5A1A1A;
+    line-height: 1.7;
+  }
+  .scenario-body strong { color: var(--danger); font-weight: 500; }
+
+  /* TIMEZONE VISUAL */
+  .tz-row {
+    display: flex; gap: 10px;
+    margin: 24px 0; flex-wrap: wrap;
+  }
+  .tz-card {
+    flex: 1; min-width: 120px;
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 10px; padding: 16px 14px;
+    text-align: center;
+  }
+  .tz-flag { font-size: 24px; margin-bottom: 8px; }
+  .tz-city {
+    font-size: 12px; font-weight: 500;
+    color: var(--ink); margin-bottom: 4px;
+  }
+  .tz-time {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px; color: var(--accent);
+  }
+  .tz-offset { font-size: 11px; color: var(--ink-light); margin-top: 2px; }
+  .tz-arrow {
+    display: flex; align-items: center;
+    color: var(--ink-light); font-size: 20px;
+    padding-top: 16px;
+  }
+
+  /* QUOTE */
+  .quote-block {
+    background: var(--gold-light);
+    border-left: 3px solid var(--gold);
+    padding: 20px 24px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 24px;
+  }
+  .quote-block p {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px; color: var(--ink);
+    line-height: 1.55; font-style: italic;
+  }
+  .quote-block cite {
+    display: block; font-size: 12px;
+    color: var(--ink-light); margin-top: 10px; font-style: normal;
+  }
+
+  /* HOW IT WORKS */
+  .steps {
+    display: flex; flex-direction: column;
+    gap: 0; position: relative;
+  }
+  .steps::before {
+    content: ''; position: absolute;
+    left: 19px; top: 40px; bottom: 40px;
+    width: 1px; background: var(--rule);
+  }
+  .how-step {
+    display: flex; gap: 20px;
+    align-items: flex-start;
+    padding: 16px 0;
+  }
+  .how-step-num {
+    width: 40px; height: 40px;
+    border-radius: 50%; background: var(--accent);
+    color: #fff; font-size: 14px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .how-step-content { padding-top: 8px; }
+  .how-step-title {
+    font-size: 14px; font-weight: 500;
+    color: var(--ink); margin-bottom: 4px;
+  }
+  .how-step-desc { font-size: 13px; color: var(--ink-mid); line-height: 1.55; }
+
+  /* BEFORE AFTER */
+  .ba-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  }
+  .ba-col {
+    border-radius: 10px; padding: 20px 18px;
+  }
+  .ba-col.before { background: #F5F0F0; border: 1px solid #E8D8D8; }
+  .ba-col.after { background: var(--accent-light); border: 1px solid #C2D0DC; }
+  .ba-label {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.1em; margin-bottom: 14px; font-weight: 500;
+  }
+  .ba-col.before .ba-label { color: var(--danger); }
+  .ba-col.after .ba-label { color: var(--accent); }
+  .ba-items { display: flex; flex-direction: column; gap: 8px; }
+  .ba-item {
+    font-size: 12px; line-height: 1.5;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .ba-col.before .ba-item { color: #6B3030; }
+  .ba-col.after .ba-item { color: var(--ink-mid); }
+  .ba-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    margin-top: 5px; flex-shrink: 0;
+  }
+  .ba-dot.red { background: #C0392B; }
+  .ba-dot.green { background: var(--accent); }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+    margin-top: 28px;
+  }
+  .stat-card {
+    background: var(--white); border: 1px solid var(--rule);
+    border-radius: 10px; padding: 20px 16px; text-align: center;
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px; color: var(--accent);
+    line-height: 1; margin-bottom: 8px;
+  }
+  .stat-label { font-size: 12px; color: var(--ink-mid); line-height: 1.4; }
+
+  /* FOOTER */
+  .footer {
+    margin: 44px 60px 0; padding-top: 28px;
+    border-top: 1px solid var(--rule);
+    display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-left { display: flex; align-items: center; gap: 14px; }
+  .footer-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-size: 14px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .footer-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .footer-title { font-size: 12px; color: var(--ink-light); margin-top: 1px; }
+  .footer-links { font-size: 11px; color: var(--ink-light); margin-top: 2px; }
+  .footer-links a { color: var(--ink-light); text-decoration: none; }
+  .footer-cta {
+    background: var(--accent); color: #fff;
+    font-size: 13px; font-weight: 500;
+    padding: 12px 24px; border-radius: 6px;
+    text-decoration: none; white-space: nowrap;
+  }
+
+  @media (max-width: 580px) {
+    .header { padding: 36px 28px 32px; }
+    .body { padding: 0 28px; }
+    .ba-grid, .stats-row { grid-template-columns: 1fr; }
+    .tz-row { flex-wrap: wrap; }
+    .tz-arrow { display: none; }
+    .footer { margin: 32px 28px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-eyebrow">Prepared for Mano K · Infintrix Global · May 2026</div>
+    <h1 class="header-title">Time zones shouldn't cost you<br><em>the interviews that matter.</em></h1>
+    <p class="header-sub">A simple automation built for talent and partnership professionals managing hiring across multiple geographies — so the scheduling happens automatically, and you focus on the conversations.</p>
+    <div class="header-meta">
+      <div class="header-meta-item"><strong>Prepared by</strong>Hira Khan · Bilivine</div>
+      <div class="header-meta-item"><strong>Covers</strong>APAC cross-timezone scheduling</div>
+      <div class="header-meta-item"><strong>Setup time</strong>Under 2 weeks</div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- THE PAIN -->
+    <div class="section">
+      <div class="section-label">Sound familiar?</div>
+
+      <div class="scenario">
+        <div class="scenario-title">⏰ A typical scheduling exchange across APAC</div>
+        <div class="scenario-body">
+          You're in <strong>Singapore</strong>. The candidate is in <strong>Hyderabad</strong>. The hiring manager is in <strong>Abu Dhabi</strong>.<br><br>
+          You send an availability request. They reply 4 hours later. You check the hiring manager's calendar — they're in a different window. Back and forth. Three emails. Two days. One interview slot.<br><br>
+          Multiply that by 10 open roles. Then add the confirmation emails, reminders, rescheduling requests, and follow-ups after no-shows.<br><br>
+          <strong>None of this needed to be manual.</strong>
+        </div>
+      </div>
+
+      <!-- TIMEZONE VISUAL -->
+      <div class="tz-row">
+        <div class="tz-card">
+          <div class="tz-flag">🇸🇬</div>
+          <div class="tz-city">Singapore</div>
+          <div class="tz-time">SGT</div>
+          <div class="tz-offset">UTC +8</div>
+        </div>
+        <div class="tz-arrow">→</div>
+        <div class="tz-card">
+          <div class="tz-flag">🇮🇳</div>
+          <div class="tz-city">Hyderabad</div>
+          <div class="tz-time">IST</div>
+          <div class="tz-offset">UTC +5:30</div>
+        </div>
+        <div class="tz-arrow">→</div>
+        <div class="tz-card">
+          <div class="tz-flag">🇦🇪</div>
+          <div class="tz-city">Abu Dhabi</div>
+          <div class="tz-time">GST</div>
+          <div class="tz-offset">UTC +4</div>
+        </div>
+        <div class="tz-arrow">→</div>
+        <div class="tz-card" style="background:var(--accent-light);border-color:#C2D0DC;">
+          <div class="tz-flag">🤖</div>
+          <div class="tz-city">Automation</div>
+          <div class="tz-time" style="font-size:14px;margin-top:4px;">handles it</div>
+          <div class="tz-offset">all of the above</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="section">
+      <div class="section-label">How it works — simply</div>
+      <div class="steps">
+        <div class="how-step">
+          <div class="how-step-num">1</div>
+          <div class="how-step-content">
+            <div class="how-step-title">Candidate receives a smart scheduling link</div>
+            <div class="how-step-desc">Automatically sent after any stage trigger — application, shortlist, or manual send. The link shows only slots that work across all relevant time zones simultaneously.</div>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">2</div>
+          <div class="how-step-content">
+            <div class="how-step-title">They pick a time — no back and forth</div>
+            <div class="how-step-desc">The system checks all calendars in real time and presents only genuinely available slots. No double bookings. No "does this time work?" emails.</div>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">3</div>
+          <div class="how-step-content">
+            <div class="how-step-title">Confirmations and reminders go out automatically</div>
+            <div class="how-step-desc">Calendar invites sent instantly to all parties. Reminder 24 hours before. Another 1 hour before. Rescheduling handled without you touching anything.</div>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">4</div>
+          <div class="how-step-content">
+            <div class="how-step-title">Everything logged — nothing to track manually</div>
+            <div class="how-step-desc">Every interview scheduled, rescheduled, or cancelled is recorded automatically. You always know where every candidate stands without chasing status.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEFORE AFTER -->
+    <div class="section">
+      <div class="section-label">Before and after</div>
+      <div class="ba-grid">
+        <div class="ba-col before">
+          <div class="ba-label">Without automation</div>
+          <div class="ba-items">
+            <div class="ba-item"><span class="ba-dot red"></span>2–3 days to lock one interview slot</div>
+            <div class="ba-item"><span class="ba-dot red"></span>5–8 emails per scheduling thread</div>
+            <div class="ba-item"><span class="ba-dot red"></span>Manual reminders or candidates no-show</div>
+            <div class="ba-item"><span class="ba-dot red"></span>Time zone math done by hand every time</div>
+            <div class="ba-item"><span class="ba-dot red"></span>No record unless you log it yourself</div>
+            <div class="ba-item"><span class="ba-dot red"></span>Focus split between admin and relationships</div>
+          </div>
+        </div>
+        <div class="ba-col after">
+          <div class="ba-label">With automation</div>
+          <div class="ba-items">
+            <div class="ba-item"><span class="ba-dot green"></span>Interview booked within hours of outreach</div>
+            <div class="ba-item"><span class="ba-dot green"></span>Zero back-and-forth emails</div>
+            <div class="ba-item"><span class="ba-dot green"></span>Reminders fire automatically to all parties</div>
+            <div class="ba-item"><span class="ba-dot green"></span>Time zones handled invisibly in the background</div>
+            <div class="ba-item"><span class="ba-dot green"></span>Full audit trail logged without any effort</div>
+            <div class="ba-item"><span class="ba-dot green"></span>100% focus on interviews and partnerships</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num">80%</div>
+          <div class="stat-label">reduction in time spent on scheduling coordination</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0</div>
+          <div class="stat-label">back-and-forth emails needed to book an interview</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">24/7</div>
+          <div class="stat-label">candidates can self-schedule even while you sleep</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT HIRA -->
+    <div class="section">
+      <div class="section-label">Who built this</div>
+      <div class="quote-block">
+        <p>"I help businesses eliminate the manual work that quietly eats hours every week — so the people running them can focus on what actually moves the needle."</p>
+        <cite>— Hira Khan, CEO & Founder, Bilivine · AI Automation Expert</cite>
+      </div>
+      <p style="font-size:13px;color:var(--ink-mid);line-height:1.7;max-width:600px;">
+        Bilivine builds custom AI automation workflows for professionals and firms who are scaling without wanting to scale their headcount. This scheduling system is built using n8n and connects with your existing calendar, email, and ATS tools — no new software to learn, no disruption to how your team already works.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-left">
+      <div class="footer-avatar">HK</div>
+      <div>
+        <div class="footer-name">Hira Khan · CEO & Founder, Bilivine</div>
+        <div class="footer-title">AI Automation · Scale Without Increasing Headcount</div>
+        <div class="footer-links">
+          <a href="mailto:automations.inquiry@gmail.com">automations.inquiry@gmail.com</a>
+          &nbsp;·&nbsp;
+          <a href="https://linkedin.com/in/hira-the-khan">linkedin.com/in/hira-the-khan</a>
+        </div>
+      </div>
+    </div>
+    <a class="footer-cta" href="mailto:automations.inquiry@gmail.com">Let's talk →</a>
+  </div>
+
+</div>
+</body>
+</html>
